@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PPDB PAUD Mutiara Bunda – Pendaftaran Murid Baru</title>
 <meta name="description" content="Informasi lengkap dan pendaftaran online PAUD Mutiara Bunda: program, jadwal, biaya, syarat, dan alur pendaftaran.">
@@ -28,7 +30,7 @@ section{padding:72px 0}
 header{position:sticky;top:0;z-index:20;background:rgba(245,249,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;font:700 1.15rem Fredoka;text-decoration:none}
-.pearl{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 12%,#cdeff0 40%,#7cc6cf 100%);box-shadow:0 2px 6px rgba(15,124,138,.4)}
+.logo{width:40px;height:40px;object-fit:contain}
 nav ul{display:flex;gap:22px;list-style:none;padding:0}
 nav a{text-decoration:none;font-weight:600;color:var(--muted)}
 nav a:hover{color:var(--teal)}
@@ -41,7 +43,8 @@ nav a:hover{color:var(--teal)}
 .badge{display:inline-block;background:var(--butter);padding:.3rem .9rem;border-radius:99px;font-weight:700;font-size:.9rem;margin-bottom:1rem}
 .art{position:relative;aspect-ratio:1;max-width:440px;margin:auto;width:100%}
 .art .blob{position:absolute;inset:6%;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;background:radial-gradient(circle at 30% 25%,#fff 0 8%,#bfe9ea 30%,#5fb9c4 75%,#0f7c8a);box-shadow:0 30px 60px rgba(15,124,138,.3)}
-.art .photo{position:absolute;inset:6%;border-radius:inherit;display:grid;place-items:center;text-align:center;padding:2rem;color:#fff;font:600 1.2rem Fredoka}
+.art .photo{position:absolute;inset:6%;border-radius:inherit;overflow:hidden}
+.art .photo img{width:100%;height:100%;object-fit:cover;object-position:42% 50%;display:block}
 .chip{position:absolute;background:#fff;border-radius:16px;padding:.6rem 1rem;box-shadow:0 10px 24px rgba(16,52,63,.15);font-size:.85rem;font-weight:700}
 .chip b{display:block;font:600 1rem Fredoka;color:var(--teal-d)}
 .c1{top:6%;left:-4%}.c2{bottom:20%;left:-8%}.c3{bottom:2%;right:-2%}
@@ -111,7 +114,7 @@ footer h3{color:#fff}footer a{color:#fff}
 </head>
 <body>
 <header><div class="wrap nav">
-  <a class="brand" href="#atas"><span class="pearl"></span>PAUD Mutiara Bunda</a>
+  <a class="brand" href="#atas"><img class="logo" src="logo.png" alt="" width="40" height="40">PAUD Mutiara Bunda</a>
   <nav><ul><li><a href="#keunggulan">Keunggulan</a></li><li><a href="#program">Program</a></li><li><a href="#alur">Alur &amp; Syarat</a></li><li><a href="#biaya">Biaya</a></li><li><a href="#faq">Tanya Jawab</a></li></ul></nav>
   <a class="btn btn-pink" href="#daftar">Daftar Sekarang</a>
 </div></header>
@@ -124,8 +127,8 @@ footer h3{color:#fff}footer a{color:#fff}
     <p>PAUD Mutiara Bunda menemani anak usia 2–6 tahun belajar lewat bermain, bercerita, dan bereksplorasi, dengan guru yang sabar dan kelas kecil yang hangat.</p>
     <div class="cta"><a class="btn btn-pink" href="#daftar">Daftar Sekarang</a><a class="btn btn-line" href="#alur">Lihat alur pendaftaran</a></div>
   </div>
-  <div class="art" aria-hidden="true">
-    <div class="blob"><div class="photo">Ganti dengan foto kegiatan anak-anak</div></div>
+  <div class="art">
+    <div class="blob"><div class="photo"><img src="foto-kegiatan.jpg" alt="Anak-anak belajar bersama di kelas PAUD Mutiara Bunda" width="1200" height="540" fetchpriority="high"></div></div>
     <div class="chip c1">Metode<b>Belajar sambil bermain</b></div>
     <div class="chip c2">Guru<b>Berpengalaman</b></div>
     <div class="chip c3">Kelas<b>Maks. 15 anak</b></div>
@@ -271,7 +274,7 @@ footer h3{color:#fff}footer a{color:#fff}
 </div>
 <script>
 // ====== GANTI INI dengan alamat website funneling (backend) kamu di Vercel, tanpa garis miring di akhir ======
-const API_URL = "https://ppdb-gamma-three.vercel.app";
+const API_URL = "https://ppdb-funnel-anda.vercel.app";
 // Alamat website ini harus dimasukkan ke ALLOWED_ORIGINS di pengaturan Vercel backend tersebut.
 // =====================================================================================================
 const f = document.getElementById("f"), msg = document.getElementById("msg"), btn = document.getElementById("kirim");
