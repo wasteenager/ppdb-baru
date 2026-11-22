@@ -218,11 +218,13 @@ footer h3{color:#fff}footer a{color:#fff}
     <div class="formgrid">
       <div class="full"><label for="namaAnak">Nama lengkap anak *</label><input id="namaAnak" name="namaAnak" required autocomplete="off"></div>
       <div><label for="tglLahir">Tanggal lahir anak *</label><input id="tglLahir" name="tglLahir" type="date" required></div>
-      <div><label for="jk">Jenis kelamin *</label><select id="jk" name="jenisKelamin" required><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></div>
-      <div class="full"><label for="program">Program yang diminati *</label><select id="program" name="program" required><option value="">Pilih program</option><option>Playgroup (2–3 tahun)</option><option>TK A (4–5 tahun)</option><option>TK B (5–6 tahun)</option><option>Belum tahu, mohon saran guru</option></select></div>
+      <div><label for="jk">Jenis kelamin *</label><select id="jk" name="jenisKelamin" required><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+      <div class="full"><label for="program">Program yang diminati *</label><select id="program" name="program" required><option value="">Pilih program</option><option value="Kelompok Bermain">Playgroup / Kelompok Bermain (2–3 tahun)</option><option value="TK A">TK A (4–5 tahun)</option><option value="TK B">TK B (5–6 tahun)</option><option value="auto">Belum tahu, tentukan sesuai usia anak</option></select></div>
       <div class="full"><label for="namaOrtu">Nama orang tua / wali *</label><input id="namaOrtu" name="namaOrtu" required autocomplete="name"></div>
       <div><label for="email">Email aktif *</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="nama@email.com"><div class="hint">Email konfirmasi dikirim ke sini.</div></div>
       <div><label for="wa">Nomor WhatsApp *</label><input id="wa" name="whatsapp" type="tel" required autocomplete="tel" placeholder="08xxxxxxxxxx"></div>
+      <div><label for="wilayah">Tempat tinggal</label><select id="wilayah" name="wilayah"><option value="">Pilih</option><option>Kp. Melati</option><option>Kp. Mawar</option><option>Perumahan Griya Asri</option><option>Kp. Cempaka</option><option>Luar wilayah</option></select></div>
+      <div><label for="info">Tahu sekolah ini dari</label><select id="info" name="info"><option value="">Pilih</option><option>Rekomendasi orang tua</option><option>Instagram sekolah</option><option>Grup WhatsApp warga</option><option>Spanduk depan sekolah</option><option>Google Maps</option></select></div>
       <div class="full"><label for="alamat">Alamat tempat tinggal</label><textarea id="alamat" name="alamat" rows="2" autocomplete="street-address"></textarea></div>
       <div class="full"><label for="catatan">Catatan untuk sekolah (opsional)</label><textarea id="catatan" name="catatan" rows="2" placeholder="Contoh: alergi makanan, kebutuhan khusus, atau pertanyaan"></textarea></div>
       <div class="hp" aria-hidden="true"><label>Jangan diisi<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -244,11 +246,24 @@ footer h3{color:#fff}footer a{color:#fff}
 <a class="wa" href="https://wa.me/6281234567890" aria-label="Chat WhatsApp">💬</a>
 
 <script>
-// ====== GANTI INI dengan URL Production webhook dari n8n ======
-const N8N_WEBHOOK_URL = "https://devina4.app.n8n.cloud/webhook/ppdb-daftar";
-// ==============================================================
+// ====== GANTI INI dengan alamat website funneling (backend) kamu di Vercel, tanpa garis miring di akhir ======
+const API_URL = "https://ppdb-funnel-anda.vercel.app";
+// Alamat website ini harus dimasukkan ke ALLOWED_ORIGINS di pengaturan Vercel backend tersebut.
+// =====================================================================================================
 const f = document.getElementById("f"), msg = document.getElementById("msg"), btn = document.getElementById("kirim");
 const show = (t, c) => { msg.className = c; msg.textContent = t; };
+
+// Catat satu kunjungan per sesi (untuk angka "Pengunjung website" di funnel)
+try { if (!sessionStorage.getItem("hit")) { sessionStorage.setItem("hit", "1"); fetch(API_URL + "/api/kunjungan", { method: "POST", keepalive: true }).catch(() => {}); } } catch (x) {}
+
+// Usia anak (tahun) per 1 Juli 2027, awal tahun ajaran 2027/2028
+function usiaTahun(tgl) {
+  const l = new Date(tgl), acuan = new Date(2027, 6, 1);
+  let u = acuan.getFullYear() - l.getFullYear();
+  if (acuan.getMonth() < l.getMonth() || (acuan.getMonth() === l.getMonth() && acuan.getDate() < l.getDate())) u--;
+  return u;
+}
+
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
@@ -257,17 +272,22 @@ f.addEventListener("submit", async e => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || "")) return show("Alamat email belum benar. Contoh: nama@email.com", "err");
   if (!/^(\+62|62|0)8[0-9]{7,12}$/.test(d.whatsapp.replace(/[\s-]/g, ""))) return show("Nomor WhatsApp belum benar. Contoh: 081234567890", "err");
   if (!document.getElementById("setuju").checked) return show("Centang persetujuan data sebelum mengirim.", "err");
-  delete d.website;
-  d.waktuDaftar = new Date().toISOString();
-  d.sumber = "website-ppdb";
+  const usia = usiaTahun(d.tglLahir);
+  if (!(usia >= 2 && usia <= 6)) return show("Usia anak per Juli 2027 harus 2 sampai 6 tahun. Periksa tanggal lahir, atau hubungi kami lewat WhatsApp.", "err");
+  const kelas = d.program === "auto" ? (usia <= 3 ? "Kelompok Bermain" : usia === 4 ? "TK A" : "TK B") : d.program;
+
+  // Nama field mengikuti backend funneling
+  const payload = { nama: d.namaAnak, jk: d.jenisKelamin, usia, kelas, namaOrtu: d.namaOrtu, whatsapp: d.whatsapp, email: d.email,
+                    wilayah: d.wilayah, info: d.info, alamat: d.alamat, catatan: d.catatan, website: "" };
   btn.disabled = true; btn.textContent = "Mengirim...";
   try {
-    const r = await fetch(N8N_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
-    if (!r.ok) throw new Error(r.status);
+    const r = await fetch(API_URL + "/api/pendaftar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "gagal");
     f.reset();
-    show("Pendaftaran berhasil dikirim. Cek email " + d.email + " untuk konfirmasi (periksa folder spam jika belum masuk).", "ok");
+    show("Pendaftaran berhasil. Nomor pendaftaran Anda PB-" + String(j.id).padStart(3, "0") + ". Cek email " + d.email + " untuk konfirmasi (periksa folder spam jika belum masuk).", "ok");
   } catch (err) {
-    show("Pendaftaran belum terkirim. Periksa koneksi lalu coba lagi, atau hubungi kami lewat WhatsApp.", "err");
+    show(err.message && err.message !== "gagal" && err.message !== "Failed to fetch" ? err.message : "Pendaftaran belum terkirim. Periksa koneksi lalu coba lagi, atau hubungi kami lewat WhatsApp.", "err");
   } finally { btn.disabled = false; btn.textContent = "Kirim pendaftaran"; }
 });
 </script>
