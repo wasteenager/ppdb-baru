@@ -93,7 +93,6 @@ footer h3{color:#fff}footer a{color:#fff}
 @media(max-width:860px){nav ul{display:none}.hero .wrap,.g3,.g2,.fgrid,.formgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.c1,.c2{left:0}section{padding:52px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* ===== Chatbot orang tua ===== */
 .cb-fab{position:fixed;right:18px;bottom:90px;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;font-size:1.5rem;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:30}
 .cb{position:fixed;right:18px;bottom:158px;width:min(380px,calc(100vw - 36px));height:min(520px,calc(100vh - 190px));display:none;flex-direction:column;background:#f7fbfc;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(36,26,77,.3);z-index:31}
 .cb.open{display:flex}
@@ -111,7 +110,6 @@ footer h3{color:#fff}footer a{color:#fff}
 .cb-f button:disabled{opacity:.6;cursor:wait}
 @media(max-width:480px){.cb{right:10px;left:10px;width:auto;bottom:150px}}
 
-/* ===== Penyegaran tampilan: palet ungu-kuning dari logo ===== */
 body{background-color:var(--bg);background-image:radial-gradient(#e3dbfa 1.3px,transparent 1.5px);background-size:26px 26px}
 header{background:rgba(250,248,255,.9)}
 .btn-pink{background:linear-gradient(180deg,#ffd95f,#ffbd1f);color:var(--ink);box-shadow:0 6px 0 #d89a00,0 14px 24px rgba(255,189,31,.35)}
@@ -301,17 +299,12 @@ footer{background:linear-gradient(160deg,#3f2796,#241a4d);color:#e4dcff}
   <form class="cb-f" id="cbF"><input id="cbI" maxlength="500" placeholder="Tulis pertanyaan..." autocomplete="off" aria-label="Pertanyaan Anda"><button type="submit" id="cbS">Kirim</button></form>
 </div>
 <script>
-// ====== GANTI INI dengan alamat website funneling (backend) kamu di Vercel, tanpa garis miring di akhir ======
 const API_URL = "https://ppdb-gamma-three.vercel.app";
-// Alamat website ini harus dimasukkan ke ALLOWED_ORIGINS di pengaturan Vercel backend tersebut.
-// =====================================================================================================
 const f = document.getElementById("f"), msg = document.getElementById("msg"), btn = document.getElementById("kirim");
 const show = (t, c) => { msg.className = c; msg.textContent = t; };
 
-// Catat satu kunjungan per sesi (untuk angka "Pengunjung website" di funnel)
 try { if (!sessionStorage.getItem("hit")) { sessionStorage.setItem("hit", "1"); fetch(API_URL + "/api/kunjungan", { method: "POST", keepalive: true }).catch(() => {}); } } catch (x) {}
 
-// Usia anak (tahun) per 1 Juli 2027, awal tahun ajaran 2027/2028
 function usiaTahun(tgl) {
   const l = new Date(tgl), acuan = new Date(2027, 6, 1);
   let u = acuan.getFullYear() - l.getFullYear();
@@ -322,7 +315,7 @@ function usiaTahun(tgl) {
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
-  if (d.website) return; // honeypot anti-bot
+  if (d.website) return; 
   if (!d.namaAnak || !d.tglLahir || !d.jenisKelamin || !d.program || !d.namaOrtu || !d.whatsapp) return show("Lengkapi semua kolom bertanda bintang.", "err");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || "")) return show("Alamat email belum benar. Contoh: nama@email.com", "err");
   if (!/^(\+62|62|0)8[0-9]{7,12}$/.test(d.whatsapp.replace(/[\s-]/g, ""))) return show("Nomor WhatsApp belum benar. Contoh: 081234567890", "err");
@@ -331,7 +324,6 @@ f.addEventListener("submit", async e => {
   if (!(usia >= 2 && usia <= 6)) return show("Usia anak per Juli 2027 harus 2 sampai 6 tahun. Periksa tanggal lahir, atau hubungi kami lewat WhatsApp.", "err");
   const kelas = d.program === "auto" ? (usia <= 3 ? "Kelompok Bermain" : usia === 4 ? "TK A" : "TK B") : d.program;
 
-  // Nama field mengikuti backend funneling
   const payload = { nama: d.namaAnak, jk: d.jenisKelamin, usia, kelas, namaOrtu: d.namaOrtu, whatsapp: d.whatsapp, email: d.email,
                     wilayah: d.wilayah, info: d.info, alamat: d.alamat, catatan: d.catatan, website: "" };
   btn.disabled = true; btn.textContent = "Mengirim...";
@@ -346,7 +338,6 @@ f.addEventListener("submit", async e => {
   } finally { btn.disabled = false; btn.textContent = "Kirim pendaftaran"; }
 });
 
-// ===== Chatbot asisten PPDB =====
 (function () {
   const box = document.getElementById("cb"), fab = document.getElementById("cbFab"), m = document.getElementById("cbM"),
         fm = document.getElementById("cbF"), inp = document.getElementById("cbI"), sb = document.getElementById("cbS");
